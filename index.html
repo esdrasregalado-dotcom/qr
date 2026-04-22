@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador QR - Servi Legal Gt</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.1/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .qr-preview-card { transition: all 0.3s ease; }
+        .qr-preview-card:hover { transform: translateY(-4px); }
+        input[type="color"] { border: none; width: 100%; height: 40px; cursor: pointer; background: none; }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 8px; }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <nav class="bg-white border-b border-slate-200 py-4 px-6 mb-8 shadow-sm">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-indigo-600 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M12 16v5"/></svg>
+                </div>
+                <h1 class="text-xl font-bold text-slate-800">Servi Legal Gt <span class="text-indigo-600">QR</span></h1>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4 grid grid-cols-1 md:grid-cols-12 gap-8">
+        
+        <!-- Panel de Control -->
+        <div class="md:col-span-4 space-y-6">
+            <!-- 1. Datos -->
+            <section class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">1. Contenido</h2>
+                <textarea id="inputData" rows="4" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all" placeholder="Una URL o texto por línea..."></textarea>
+            </section>
+
+            <!-- 2. Logo -->
+            <section class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">2. Logo Central</h2>
+                <div class="relative border-2 border-dashed border-indigo-100 rounded-xl p-4 text-center hover:bg-indigo-50 transition-colors cursor-pointer" onclick="document.getElementById('logoInput').click()">
+                    <input type="file" id="logoInput" class="hidden" accept="image/*">
+                    <div id="logoDisplay" class="flex flex-col items-center">
+                        <div id="logoIcon">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-indigo-300 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        </div>
+                        <img id="logoImg" class="hidden w-16 h-16 object-contain rounded-lg shadow-sm border border-white mb-2">
+                        <span class="text-xs font-semibold text-indigo-600">Subir Logo</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Colores -->
+            <section class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">3. Colores</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] text-slate-500 font-bold mb-1 uppercase">Código</label>
+                        <input type="color" id="qrColor" value="#000000" title="Color de los módulos">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-500 font-bold mb-1 uppercase">Fondo</label>
+                        <input type="color" id="bgColor" value="#ffffff" title="Color de fondo">
+                    </div>
+                </div>
+            </section>
+
+            <button onclick="generateQRs()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-100 transition-all flex justify-center items-center gap-2 transform active:scale-95">
+                Generar Códigos
+            </button>
+        </div>
+
+        <!-- Panel de Previsualización -->
+        <div class="md:col-span-8">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm min-h-[550px]">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-bold text-slate-800">Vista Previa</h2>
+                    <span id="counter" class="text-xs bg-slate-100 text-slate-500 px-3 py-1 rounded-full font-medium">0 códigos</span>
+                </div>
+
+                <div id="qrGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Los códigos se generarán aquí -->
+                </div>
+
+                <div id="emptyState" class="flex flex-col items-center justify-center py-24 text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 opacity-20 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg>
+                    <p class="text-sm">Configura tus datos y genera los códigos.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const inputData = document.getElementById('inputData');
+        const logoInput = document.getElementById('logoInput');
+        const logoImg = document.getElementById('logoImg');
+        const logoIcon = document.getElementById('logoIcon');
+        const qrGrid = document.getElementById('qrGrid');
+        const emptyState = document.getElementById('emptyState');
+        const counter = document.getElementById('counter');
+        const qrColorInput = document.getElementById('qrColor');
+        const bgColorInput = document.getElementById('bgColor');
+
+        let userLogo = null;
+
+        logoInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    userLogo = new Image();
+                    userLogo.src = event.target.result;
+                    userLogo.onload = () => {
+                        logoImg.src = userLogo.src;
+                        logoImg.classList.remove('hidden');
+                        logoIcon.classList.add('hidden');
+                    };
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        async function generateQRs() {
+            const rawText = inputData.value.trim();
+            if (!rawText) return;
+
+            const lines = rawText.split('\n').filter(l => l.trim() !== '');
+            qrGrid.innerHTML = '';
+            emptyState.classList.add('hidden');
+            counter.textContent = `${lines.length} códigos`;
+
+            const config = {
+                qrColor: qrColorInput.value,
+                bgColor: bgColorInput.value
+            };
+
+            for (let i = 0; i < lines.length; i++) {
+                createQRItem(lines[i].trim(), i, config);
+            }
+        }
+
+        async function createQRItem(text, index, config) {
+            const container = document.createElement('div');
+            container.className = "qr-preview-card bg-slate-50 border border-slate-100 p-4 rounded-2xl flex flex-col items-center shadow-sm";
+
+            const canvas = document.createElement('canvas');
+            const size = 800; // Resolución interna alta
+            
+            try {
+                await QRCode.toCanvas(canvas, text, {
+                    width: size,
+                    margin: 2,
+                    errorCorrectionLevel: 'H',
+                    color: { dark: config.qrColor, light: config.bgColor }
+                });
+
+                if (userLogo) {
+                    const ctx = canvas.getContext('2d');
+                    const maxLogoSize = size * 0.24; // Tamaño balanceado para el logo
+                    
+                    let drawWidth = maxLogoSize;
+                    let drawHeight = maxLogoSize;
+                    const aspectRatio = userLogo.width / userLogo.height;
+
+                    if (aspectRatio > 1) {
+                        drawHeight = maxLogoSize / aspectRatio;
+                    } else {
+                        drawWidth = maxLogoSize * aspectRatio;
+                    }
+
+                    const x = (size - drawWidth) / 2;
+                    const y = (size - drawHeight) / 2;
+
+                    // Fondo de seguridad para el logo (usando el color de fondo elegido)
+                    const padding = 12;
+                    ctx.fillStyle = config.bgColor;
+                    ctx.beginPath();
+                    ctx.roundRect(x - padding, y - padding, drawWidth + (padding * 2), drawHeight + (padding * 2), 10);
+                    ctx.fill();
+
+                    // Dibujar el logo perfectamente centrado
+                    ctx.drawImage(userLogo, x, y, drawWidth, drawHeight);
+                }
+
+                const label = document.createElement('span');
+                label.className = "text-[10px] font-mono text-slate-400 mt-3 truncate w-full text-center px-2";
+                label.textContent = text;
+
+                const btn = document.createElement('button');
+                btn.className = "mt-4 w-full bg-slate-800 text-white py-2 rounded-xl text-xs font-bold hover:bg-indigo-600 transition-colors flex items-center justify-center gap-2";
+                btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Bajar PNG`;
+                
+                btn.onclick = () => {
+                    const link = document.createElement('a');
+                    link.download = `QR_ServiLegal_${index + 1}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                };
+
+                canvas.style.width = "100%";
+                canvas.style.height = "auto";
+                canvas.className = "rounded-lg shadow-sm border border-white/10";
+
+                container.appendChild(canvas);
+                container.appendChild(label);
+                container.appendChild(btn);
+                qrGrid.appendChild(container);
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
